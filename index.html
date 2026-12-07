@@ -1,0 +1,709 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Competitive Mock</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+ --bg:#080d19;--panel:#111a2c;--panel2:#172238;--text:#edf3ff;
+ --muted:#93a4c0;--blue:#648cff;--cyan:#36d6ce;
+ --border:rgba(255,255,255,.09);--red:#ff687d;--green:#40d6a0;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:radial-gradient(ellipse at top,#172b50 0,#080d19 55%);
+ color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;
+ min-height:100vh
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{
+ position:sticky;top:0;z-index:10;background:rgba(8,13,25,.92);
+ backdrop-filter:blur(16px);border-bottom:1px solid var(--border)
+}
+.nav{
+ max-width:1200px;margin:auto;padding:15px 20px;display:flex;
+ justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap
+}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:900}
+.logo{
+ width:39px;height:39px;border-radius:12px;display:grid;place-items:center;
+ background:linear-gradient(135deg,var(--blue),var(--cyan));color:#07101e;
+ font-size:20px
+}
+.navlinks{display:flex;gap:8px;flex-wrap:wrap}
+.navlinks button,.secondary{
+ background:var(--panel2);border:1px solid var(--border);
+ color:var(--text);padding:10px 14px;border-radius:11px
+}
+.navlinks button:hover,.secondary:hover{border-color:var(--blue)}
+main{max-width:1200px;margin:28px auto;padding:0 18px 60px}
+.hero{
+ padding:36px 30px;border:1px solid var(--border);border-radius:25px;
+ background:linear-gradient(120deg,rgba(72,111,220,.22),rgba(54,214,206,.08));
+ margin-bottom:25px
+}
+.hero h1{font-size:clamp(30px,5vw,52px);margin:0 0 12px;line-height:1.08}
+.hero p{color:var(--muted);max-width:650px;line-height:1.7}
+.gradient{background:linear-gradient(90deg,#8eaaff,#55e3d7);color:transparent;background-clip:text}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:26px 0 15px}
+.section-title h2{margin:0;font-size:23px}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:16px}
+.panel,.paper-card{
+ background:linear-gradient(145deg,rgba(22,34,56,.96),rgba(13,22,39,.96));
+ border:1px solid var(--border);border-radius:18px;padding:19px
+}
+.paper-card{transition:.2s}
+.paper-card:hover{transform:translateY(-3px);border-color:rgba(100,140,255,.5)}
+.exam-tag{
+ display:inline-block;padding:5px 9px;border-radius:8px;
+ background:rgba(100,140,255,.15);color:#a9c0ff;font-size:12px;font-weight:800
+}
+.paper-card h3{margin:13px 0 7px;font-size:19px}
+.paper-card p{color:var(--muted);font-size:14px;line-height:1.5}
+.price{font-size:23px;font-weight:900;margin:14px 0}
+.btn{
+ border:0;border-radius:11px;padding:12px 16px;font-weight:800;
+ background:linear-gradient(110deg,var(--blue),#536de2);color:white
+}
+.btn:hover{filter:brightness(1.12)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.full{width:100%}
+.btn.green{background:linear-gradient(110deg,#18a879,#36cfa3)}
+.btn.red{background:linear-gradient(110deg,#c74760,#f16b7e)}
+.btn.small{padding:8px 11px;font-size:13px}
+.field{margin:13px 0}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}
+.field input,.field select,.field textarea{
+ width:100%;padding:13px;background:#0b1425;color:var(--text);
+ border:1px solid var(--border);border-radius:11px;outline:none
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue)}
+.field textarea{min-height:85px;resize:vertical}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1;min-width:180px}
+.hidden{display:none!important}
+.empty{
+ text-align:center;padding:35px 15px;color:var(--muted);
+ border:1px dashed var(--border);border-radius:15px
+}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.stat{background:var(--panel2);padding:17px;border-radius:15px;border:1px solid var(--border)}
+.stat strong{display:block;font-size:25px;margin-top:7px}
+.stat span{font-size:12px;color:var(--muted)}
+.status{font-size:12px;font-weight:800;padding:5px 9px;border-radius:20px;display:inline-block}
+.Pending{background:#57451c;color:#ffdb83}
+.Approved{background:#124b3b;color:#70edbd}
+.Rejected{background:#542536;color:#ff9bac}
+.order{margin:12px 0}
+.order-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.order h3{margin:0 0 8px}
+#qrcode{background:white;padding:12px;width:max-content;margin:15px auto;border-radius:12px}
+#qrcode img,#qrcode canvas{display:block}
+.notice{padding:13px;border-radius:12px;background:rgba(100,140,255,.1);color:#b8caff;font-size:13px;line-height:1.6}
+.danger-text{color:#ff9bac}
+footer{text-align:center;color:var(--muted);padding:25px;border-top:1px solid var(--border)}
+hr{border:0;border-top:1px solid var(--border);margin:20px 0}
+@media(max-width:600px){
+ .hero{padding:25px 19px}
+ .nav{padding:12px}
+ .navlinks button{padding:9px;font-size:12px}
+ main{padding-left:13px;padding-right:13px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="nav">
+  <div class="brand"><div class="logo">?</div>Competitive <span class="gradient">Mock</span></div>
+  <div class="navlinks">
+   <button onclick="showPage('home')">Home</button>
+   <button onclick="showPage('catalogue')">Papers</button>
+   <button onclick="showPage('orders')">My Orders</button>
+   <button onclick="showPage('creator')">Creator</button>
+  </div>
+ </div>
+</header>
+
+<main>
+<section id="homePage">
+ <div class="hero">
+  <span class="exam-tag">YOUR EXAM PREPARATION HUB</span>
+  <h1>Prepare smarter.<br><span class="gradient">Perform better.</span></h1>
+  <p>Discover practice papers and mock tests for JEE Main, NEET and WBJEE. Practice with purpose and track your preparation.</p>
+  <div class="row">
+   <button class="btn" onclick="showPage('catalogue')">Explore Question Papers →</button>
+   <button class="secondary" onclick="showPage('orders')">View My Orders</button>
+  </div>
+ </div>
+ <div class="section-title"><h2>Available mock tests</h2><button class="secondary" onclick="showPage('catalogue')">View all →</button></div>
+ <div id="homePapers" class="grid"><div class="empty">Loading papers...</div></div>
+ <div class="section-title"><h2>Why Competitive Mock?</h2></div>
+ <div class="grid">
+  <div class="panel"><h3>📚 Exam-focused</h3><p class="muted">Question papers designed for competitive exam practice.</p></div>
+  <div class="panel"><h3>⚡ Easy access</h3><p class="muted">Place your order and access approved papers from your account.</p></div>
+  <div class="panel"><h3>🔐 Order tracking</h3><p class="muted">Check the status of your payment request and approved downloads.</p></div>
+ </div>
+</section>
+
+<section id="cataloguePage" class="hidden">
+ <div class="section-title"><h2>Question paper library</h2></div>
+ <div class="row">
+  <div class="field"><input id="searchInput" placeholder="Search papers..." oninput="renderCatalogue()"></div>
+  <div class="field">
+   <select id="examFilter" onchange="renderCatalogue()">
+    <option value="">All exams</option><option>JEE Main</option><option>NEET</option><option>WBJEE</option><option>Other</option>
+   </select>
+  </div>
+ </div>
+ <div id="catalogue" class="grid"></div>
+</section>
+
+<section id="ordersPage" class="hidden">
+ <div class="section-title"><h2>My orders</h2><button class="secondary" onclick="loadOrders()">Refresh</button></div>
+ <div class="notice">Orders are stored in this browser's anonymous account. Use the same browser to check your orders later.</div>
+ <div id="myOrders" style="margin-top:18px"><div class="empty">Loading orders...</div></div>
+</section>
+
+<section id="paymentPage" class="hidden">
+ <div class="section-title"><h2>Complete your order</h2></div>
+ <div class="panel" style="max-width:650px;margin:auto">
+  <div id="paymentDetails"></div>
+  <hr>
+  <div class="field"><label>Name of the person making the payment</label><input id="payerName" placeholder="Enter payer's full name"></div>
+  <div class="notice">Scan the QR code using your UPI app and pay the exact amount. After paying, submit your request. The creator will verify the payment manually.</div>
+  <div id="qrcode"></div>
+  <p class="muted" style="text-align:center;font-size:13px">UPI ID: <strong id="upiDisplay"></strong></p>
+  <button class="btn full" id="submitOrderBtn" onclick="submitOrder()">I have paid – Submit request</button>
+  <button class="secondary full" style="margin-top:10px" onclick="showPage('catalogue')">Cancel</button>
+  <p id="paymentMessage" class="muted"></p>
+ </div>
+</section>
+
+<section id="creatorPage" class="hidden">
+ <div class="section-title"><h2>Creator studio</h2></div>
+
+ <div id="creatorLogin" class="panel" style="max-width:430px;margin:25px auto">
+  <h2>Creator access</h2>
+  <p class="muted">Enter your creator access code to open the dashboard.</p>
+  <div class="field"><label>Access code</label><input id="creatorCode" type="password" placeholder="Enter access code" onkeydown="if(event.key==='Enter')loginCreator()"></div>
+  <button class="btn full" onclick="loginCreator()">Open creator panel</button>
+  <p id="loginError" class="danger-text"></p>
+  <p class="muted" style="font-size:12px">The access code is only a basic interface lock, not secure account authentication.</p>
+ </div>
+
+ <div id="creatorDashboard" class="hidden">
+  <div class="row" style="align-items:center">
+   <div><h2>Dashboard</h2><p class="muted">Manage papers and payment requests.</p></div>
+   <button class="secondary" onclick="creatorLogout()">Close dashboard</button>
+  </div>
+  <div class="stats">
+   <div class="stat"><span>Published papers</span><strong id="statPapers">0</strong></div>
+   <div class="stat"><span>Pending requests</span><strong id="statRequests">0</strong></div>
+   <div class="stat"><span>Approved sales</span><strong id="statRevenue">₹0</strong></div>
+  </div>
+
+  <div class="panel">
+   <h2>＋ Publish a question paper</h2>
+   <div class="field"><label>Paper title</label><input id="paperTitle" placeholder="e.g. JEE Main Full Mock Test 01"></div>
+   <div class="row">
+    <div class="field"><label>Exam</label><select id="paperExam"><option>JEE Main</option><option>NEET</option><option>WBJEE</option><option>Other</option></select></div>
+    <div class="field"><label>Price (₹)</label><input id="paperPrice" type="number" min="0" placeholder="e.g. 49"></div>
+   </div>
+   <div class="field"><label>Description</label><textarea id="paperDescription" placeholder="Describe the paper, chapters, duration, etc."></textarea></div>
+   <div class="field"><label>Question paper PDF</label><input id="paperFile" type="file" accept="application/pdf"></div>
+   <div class="field"><label>Solutions PDF (optional)</label><input id="solutionFile" type="file" accept="application/pdf"></div>
+   <button class="btn full" id="publishBtn" onclick="publishPaper()">Publish paper</button>
+   <p id="publishMessage" class="muted"></p>
+  </div>
+
+  <div class="section-title"><h2>Your published papers</h2><button class="secondary" onclick="renderCreator()">Refresh</button></div>
+  <div id="creatorPapers"></div>
+
+  <div class="section-title"><h2>Payment requests</h2></div>
+  <div id="creatorRequests"></div>
+ </div>
+</section>
+</main>
+
+<footer>© <span id="year"></span> Competitive Mock · Practice with purpose.</footer>
+
+<script>
+/* ================= CONFIGURATION =================
+   Put your Supabase project URL and publishable/anon key here.
+   Never put a Supabase service_role key in this file.
+================================================== */
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
+const UPI_ID = "6293603350@fam";
+const STORAGE_BUCKET = "mock-pdfs";
+const CREATOR_CODE = "0520";
+
+/* ================= APP STATE ================= */
+let client = null;
+let currentUser = null;
+let creatorLoggedIn = false;
+let selectedPaper = null;
+let creatorRequests = [];
+let allPapers = [];
+let databaseReady = false;
+
+document.getElementById("year").textContent = new Date().getFullYear();
+document.getElementById("upiDisplay").textContent = UPI_ID;
+
+function money(value){
+ return "₹" + Number(value || 0).toLocaleString("en-IN");
+}
+function esc(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function showMessage(id,message){
+ const el=document.getElementById(id);
+ if(el)el.textContent=message;
+}
+function setButton(id,disabled,label){
+ const el=document.getElementById(id);
+ if(!el)return;
+ el.disabled=disabled;
+ if(label)el.textContent=label;
+}
+function validConfig(){
+ return SUPABASE_URL.startsWith("https://") &&
+  SUPABASE_KEY.length>20 &&
+  !SUPABASE_URL.includes("YOUR_SUPABASE");
+}
+
+/* ================= INITIALIZATION ================= */
+async function init(){
+ if(!validConfig()){
+  showMessage("publishMessage","Add your Supabase URL and publishable/anon key in the configuration section of this file.");
+  document.getElementById("homePapers").innerHTML=
+   '<div class="empty">Connect Supabase to load the shared question paper library.</div>';
+  document.getElementById("catalogue").innerHTML=
+   '<div class="empty">Supabase configuration is required to load papers.</div>';
+  return;
+ }
+
+ try{
+  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const {data,error}=await client.auth.getSession();
+  if(error)throw error;
+
+  currentUser=data.session?.user || null;
+
+  if(!currentUser){
+   const result=await client.auth.signInAnonymously();
+   if(result.error)throw result.error;
+   currentUser=result.data.user;
+  }
+
+  if(!currentUser)throw new Error("Could not create an anonymous user.");
+
+  databaseReady=true;
+  await loadPapers();
+ }catch(error){
+  console.error(error);
+  document.getElementById("homePapers").innerHTML=
+   '<div class="empty">Connection error: '+esc(error.message)+'</div>';
+  document.getElementById("catalogue").innerHTML=
+   '<div class="empty">Could not connect to the database. Check Supabase configuration and anonymous sign-in settings.</div>';
+ }
+}
+
+/* ================= NAVIGATION ================= */
+function showPage(page){
+ ["home","catalogue","orders","payment","creator"].forEach(name=>{
+  document.getElementById(name+"Page").classList.toggle("hidden",name!==page);
+ });
+ if(page==="catalogue")renderCatalogue();
+ if(page==="orders")loadOrders();
+ if(page==="creator" && creatorLoggedIn){
+  document.getElementById("creatorLogin").classList.add("hidden");
+  document.getElementById("creatorDashboard").classList.remove("hidden");
+  renderCreator();
+ }
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ================= PAPERS ================= */
+async function loadPapers(){
+ if(!client)return;
+ const {data,error}=await client.from("papers")
+  .select("*").order("created_at",{ascending:false});
+
+ if(error){
+  console.error(error);
+  document.getElementById("homePapers").innerHTML=
+   '<div class="empty">Could not load papers: '+esc(error.message)+'</div>';
+  return;
+ }
+ allPapers=data||[];
+ renderHomePapers();
+ renderCatalogue();
+}
+function paperCard(p){
+ return `
+ <article class="paper-card">
+  <span class="exam-tag">${esc(p.exam)}</span>
+  <h3>${esc(p.title)}</h3>
+  <p>${esc(p.description||"Competitive exam practice paper.")}</p>
+  <div class="price">${money(p.price)}</div>
+  <button class="btn full" onclick="startPayment('${p.id}')">View & Buy Paper</button>
+ </article>`;
+}
+function renderHomePapers(){
+ const list=allPapers.slice(0,4);
+ document.getElementById("homePapers").innerHTML=list.length?
+  list.map(paperCard).join(""):'<div class="empty">No papers published yet. Check again later.</div>';
+}
+function renderCatalogue(){
+ const q=(document.getElementById("searchInput")?.value||"").toLowerCase();
+ const exam=document.getElementById("examFilter")?.value||"";
+ const filtered=allPapers.filter(p=>
+  (!exam||p.exam===exam) &&
+  ((p.title||"").toLowerCase().includes(q)||
+   (p.description||"").toLowerCase().includes(q)||
+   (p.exam||"").toLowerCase().includes(q))
+ );
+ document.getElementById("catalogue").innerHTML=filtered.length?
+  filtered.map(paperCard).join(""):'<div class="empty">No matching papers found.</div>';
+}
+
+/* ================= PAYMENT ================= */
+function startPayment(paperId){
+ if(!databaseReady){
+  alert("The website is not connected to Supabase yet. Configure the project first.");
+  return;
+ }
+ selectedPaper=allPapers.find(p=>p.id===paperId);
+ if(!selectedPaper)return alert("Paper not found.");
+
+ document.getElementById("paymentDetails").innerHTML=`
+  <span class="exam-tag">${esc(selectedPaper.exam)}</span>
+  <h2>${esc(selectedPaper.title)}</h2>
+  <p class="muted">${esc(selectedPaper.description||"")}</p>
+  <div class="price">${money(selectedPaper.price)}</div>`;
+
+ document.getElementById("payerName").value="";
+ document.getElementById("paymentMessage").textContent="";
+ document.getElementById("qrcode").innerHTML="";
+
+ const amount=Number(selectedPaper.price).toFixed(2);
+ const upiUrl=`upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent("Competitive Mock")}&am=${amount}&cu=INR&tn=${encodeURIComponent(selectedPaper.title)}`;
+
+ new QRCode(document.getElementById("qrcode"),{
+  text:upiUrl,width:190,height:190,
+  correctLevel:QRCode.CorrectLevel.M
+ });
+
+ showPage("payment");
+}
+async function submitOrder(){
+ if(!databaseReady||!currentUser||!selectedPaper)return;
+ const payerName=document.getElementById("payerName").value.trim();
+ if(payerName.length<2){
+  showMessage("paymentMessage","Please enter the payer's name.");
+  return;
+ }
+ setButton("submitOrderBtn",true,"Submitting...");
+ try{
+  const {data,error}=await client.from("orders").insert([{
+   paper_id:selectedPaper.id,
+   student_id:currentUser.id,
+   payer_name:payerName,
+   amount:Number(selectedPaper.price),
+   status:"Pending"
+  }]).select().single();
+
+  if(error)throw error;
+  showMessage("paymentMessage","Your request has been submitted. The creator must verify your payment.");
+  setTimeout(()=>showPage("orders"),900);
+ }catch(error){
+  showMessage("paymentMessage","Could not submit: "+error.message);
+ }finally{
+  setButton("submitOrderBtn",false,"I have paid – Submit request");
+ }
+}
+
+/* ================= STUDENT ORDERS ================= */
+async function loadOrders(){
+ const container=document.getElementById("myOrders");
+ if(!databaseReady||!currentUser){
+  container.innerHTML='<div class="empty">Connect to the website using a configured Supabase project to view orders.</div>';
+  return;
+ }
+ container.innerHTML='<div class="empty">Loading orders...</div>';
+ const {data,error}=await client.from("orders")
+  .select("*,papers(title,exam,description)")
+  .eq("student_id",currentUser.id)
+  .order("created_at",{ascending:false});
+
+ if(error){
+  container.innerHTML='<div class="empty">Could not load orders: '+esc(error.message)+'</div>';
+  return;
+ }
+ if(!data?.length){
+  container.innerHTML='<div class="empty">You have not placed any orders yet.</div>';
+  return;
+ }
+ container.innerHTML=data.map(o=>{
+  const p=o.papers||{};
+  return `
+   <div class="panel order">
+    <div class="order-head">
+     <div><h3>${esc(p.title||"Question paper")}</h3><span class="muted">${esc(p.exam||"")}</span></div>
+     <span class="status ${esc(o.status)}">${esc(o.status)}</span>
+    </div>
+    <p class="muted">Payer: ${esc(o.payer_name||"—")} · ${money(o.amount)}</p>
+    ${o.status==="Approved"?
+     `<button class="btn green" onclick="downloadPaper('${o.id}')">Download paper PDF</button>`:
+     o.status==="Pending"?
+     '<p class="muted">Your payment request is waiting for creator verification.</p>':
+     '<p class="danger-text">This request was rejected. Please contact the creator if you think this is a mistake.</p>'}
+   </div>`;
+ }).join("");
+}
+
+/* ================= DOWNLOAD ================= */
+async function downloadPaper(orderId){
+ try{
+  const {data:order,error:orderError}=await client.from("orders")
+   .select("*,papers(*)").eq("id",orderId)
+   .eq("student_id",currentUser.id).single();
+
+  if(orderError)throw orderError;
+  if(order.status!=="Approved")throw new Error("This order has not been approved.");
+
+  const filePath=order.papers?.file_path;
+  if(!filePath)throw new Error("The PDF file path is missing.");
+
+  const {data,error}=await client.storage.from(STORAGE_BUCKET)
+   .createSignedUrl(filePath,300);
+
+  if(error)throw error;
+  if(!data?.signedUrl)throw new Error("Could not create download link.");
+
+  window.open(data.signedUrl,"_blank");
+ }catch(error){
+  alert("Download failed: "+error.message);
+ }
+}
+
+/* ================= CREATOR ACCESS ================= */
+function loginCreator(){
+ const code=document.getElementById("creatorCode").value.trim();
+ if(code!==CREATOR_CODE){
+  showMessage("loginError","Incorrect access code.");
+  document.getElementById("creatorCode").value="";
+  return;
+ }
+ creatorLoggedIn=true;
+ sessionStorage.setItem("creatorUnlocked","true");
+ document.getElementById("creatorLogin").classList.add("hidden");
+ document.getElementById("creatorDashboard").classList.remove("hidden");
+ showMessage("loginError","");
+ renderCreator();
+}
+function creatorLogout(){
+ creatorLoggedIn=false;
+ sessionStorage.removeItem("creatorUnlocked");
+ document.getElementById("creatorLogin").classList.remove("hidden");
+ document.getElementById("creatorDashboard").classList.add("hidden");
+ document.getElementById("creatorCode").value="";
+}
+async function renderCreator(){
+ if(!creatorLoggedIn)return;
+ if(!databaseReady||!currentUser){
+  document.getElementById("creatorPapers").innerHTML=
+   '<div class="empty">Supabase is not connected. Configure Supabase and enable anonymous authentication to manage papers.</div>';
+  document.getElementById("creatorRequests").innerHTML="";
+  return;
+ }
+
+ const {data:all,error}=await client.from("papers")
+  .select("*").order("created_at",{ascending:false});
+ if(error){
+  document.getElementById("creatorPapers").innerHTML=
+   '<div class="empty">Could not load papers: '+esc(error.message)+'</div>';
+  return;
+ }
+
+ const {data:reqs,error:orderError}=await client.from("orders")
+  .select("*,papers(title,exam)")
+  .order("created_at",{ascending:false});
+
+ if(orderError){
+  document.getElementById("creatorRequests").innerHTML=
+   '<div class="empty">Could not load requests: '+esc(orderError.message)+'</div>';
+  return;
+ }
+
+ const own=(all||[]).filter(p=>p.creator_id===currentUser.id);
+ creatorRequests=reqs||[];
+
+ document.getElementById("statPapers").textContent=own.length;
+ document.getElementById("statRequests").textContent=
+  creatorRequests.filter(o=>o.status==="Pending").length;
+ document.getElementById("statRevenue").textContent=money(
+  creatorRequests.filter(o=>o.status==="Approved")
+   .reduce((sum,o)=>sum+Number(o.amount),0)
+ );
+
+ document.getElementById("creatorPapers").innerHTML=own.length?
+  own.map(p=>`
+   <div class="panel order">
+    <div class="order-head">
+     <div><h3>${esc(p.title)}</h3><span class="muted">${esc(p.exam)} · ${money(p.price)}</span></div>
+     <button class="btn red small" onclick="deletePaper('${p.id}')">Unpublish</button>
+    </div>
+   </div>`).join(""):'<div class="empty">No papers published yet.</div>';
+
+ renderRequests();
+}
+function renderRequests(){
+ const container=document.getElementById("creatorRequests");
+ if(!creatorRequests.length){
+  container.innerHTML='<div class="empty">No payment requests yet.</div>';
+  return;
+ }
+ container.innerHTML=creatorRequests.map(o=>`
+  <div class="panel order">
+   <div class="order-head">
+    <div>
+     <h3>${esc(o.papers?.title||"Question paper")}</h3>
+     <p class="muted">Payer name: <strong>${esc(o.payer_name||"Not provided")}</strong></p>
+     <p class="muted">Amount: <strong>${money(o.amount)}</strong></p>
+    </div>
+    <span class="status ${esc(o.status)}">${esc(o.status)}</span>
+   </div>
+   ${o.status==="Pending"?`
+    <div class="row" style="margin-top:12px">
+     <button class="btn green" onclick="updateOrder('${o.id}','Approved')">Approve payment</button>
+     <button class="btn red" onclick="updateOrder('${o.id}','Rejected')">Reject request</button>
+    </div>`:""}
+  </div>`).join("");
+}
+
+/* ================= PUBLISH PAPER ================= */
+async function publishPaper(){
+ if(!creatorLoggedIn)return alert("Open the creator panel first.");
+ if(!databaseReady||!currentUser){
+  return alert("Supabase is not connected. Configure it before publishing.");
+ }
+
+ const title=document.getElementById("paperTitle").value.trim();
+ const exam=document.getElementById("paperExam").value;
+ const price=Number(document.getElementById("paperPrice").value);
+ const description=document.getElementById("paperDescription").value.trim();
+ const file=document.getElementById("paperFile").files[0];
+ const solution=document.getElementById("solutionFile").files[0];
+
+ if(!title)return alert("Enter the paper title.");
+ if(!Number.isFinite(price)||price<0)return alert("Enter a valid price.");
+ if(!file)return alert("Select the question paper PDF.");
+ if(file.type!=="application/pdf")return alert("The question paper must be a PDF.");
+ if(solution&&solution.type!=="application/pdf")return alert("The solutions file must be a PDF.");
+
+ setButton("publishBtn",true,"Uploading...");
+ showMessage("publishMessage","Uploading PDF files...");
+
+ let uploadedPaths=[];
+ try{
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const filePath=`${currentUser.id}/${Date.now()}-${safeName}`;
+
+  const {error:uploadError}=await client.storage.from(STORAGE_BUCKET)
+   .upload(filePath,file,{contentType:"application/pdf",upsert:false});
+  if(uploadError)throw uploadError;
+  uploadedPaths.push(filePath);
+
+  let solutionPath=null;
+  if(solution){
+   const safeSolution=solution.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   solutionPath=`${currentUser.id}/${Date.now()}-${safeSolution}`;
+   const {error:solutionError}=await client.storage.from(STORAGE_BUCKET)
+    .upload(solutionPath,solution,{contentType:"application/pdf",upsert:false});
+   if(solutionError)throw solutionError;
+   uploadedPaths.push(solutionPath);
+  }
+
+  const {error:insertError}=await client.from("papers").insert([{
+   title,exam,price,description,
+   file_path:filePath,
+   solution_path:solutionPath,
+   creator_id:currentUser.id
+  }]);
+  if(insertError)throw insertError;
+
+  document.getElementById("paperTitle").value="";
+  document.getElementById("paperPrice").value="";
+  document.getElementById("paperDescription").value="";
+  document.getElementById("paperFile").value="";
+  document.getElementById("solutionFile").value="";
+  showMessage("publishMessage","Paper published successfully!");
+  await loadPapers();
+  await renderCreator();
+
+ }catch(error){
+  console.error(error);
+  showMessage("publishMessage","Publishing failed: "+error.message);
+  for(const path of uploadedPaths){
+   await client.storage.from(STORAGE_BUCKET).remove([path]);
+  }
+ }finally{
+  setButton("publishBtn",false,"Publish paper");
+ }
+}
+
+/* ================= REQUEST APPROVAL ================= */
+async function updateOrder(orderId,status){
+ if(!creatorLoggedIn)return;
+ if(!["Approved","Rejected"].includes(status))return;
+ const action=status==="Approved"?"approve":"reject";
+ if(!confirm("Are you sure you want to "+action+" this payment request?"))return;
+
+ const {error}=await client.from("orders")
+  .update({status})
+  .eq("id",orderId);
+
+ if(error){
+  alert("Could not update request: "+error.message);
+  return;
+ }
+ await renderCreator();
+}
+
+/* ================= UNPUBLISH ================= */
+async function deletePaper(paperId){
+ if(!creatorLoggedIn)return;
+ if(!confirm("Unpublish this paper? Existing order records will remain."))return;
+
+ const {error}=await client.from("papers")
+  .delete().eq("id",paperId).eq("creator_id",currentUser.id);
+
+ if(error){
+  alert("Could not unpublish paper: "+error.message);
+  return;
+ }
+ await loadPapers();
+ await renderCreator();
+}
+
+/* ================= START ================= */
+if(sessionStorage.getItem("creatorUnlocked")==="true"){
+ creatorLoggedIn=true;
+ document.getElementById("creatorLogin").classList.add("hidden");
+ document.getElementById("creatorDashboard").classList.remove("hidden");
+}
+init();
+</script>
+</body>
+</html>
